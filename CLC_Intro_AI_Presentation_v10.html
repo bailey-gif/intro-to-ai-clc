@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to AI: From Anxiety to Curiosity</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Avenir Next','Avenir','Century Gothic',Arial,sans-serif; background:#0a0a0a; overflow:hidden; height:100vh; width:100vw; }
+.deck { width:100vw; height:100vh; position:relative; }
+.slide { position:absolute; top:0; left:0; width:100%; height:100%; display:none; flex-direction:column; align-items:center; justify-content:center; padding:40px 56px; background:#fff; }
+.slide.active { display:flex; }
+.slide.dark { background:#1E3A5F; }
+.nav { position:fixed; bottom:20px; right:24px; display:flex; align-items:center; gap:10px; z-index:100; }
+.nav button { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:#fff; font-family:inherit; font-size:13px; font-weight:700; padding:8px 18px; border-radius:7px; cursor:pointer; }
+.nav button:hover { background:rgba(255,255,255,0.25); }
+.nav button:disabled { opacity:.3; cursor:default; }
+.nav .sc { font-size:12px; color:rgba(255,255,255,0.5); min-width:52px; text-align:center; }
+.pb { position:fixed; bottom:0; left:0; height:3px; background:#1a6ea8; transition:width .3s ease; z-index:100; }
+
+/* Myths */
+.mw { width:100%; max-width:640px; }
+.mh { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.mt { font-size:20px; font-weight:700; color:#1E3A5F; }
+.mpg { font-size:12px; color:#888; }
+.fw { perspective:1000px; height:210px; cursor:pointer; margin-bottom:14px; }
+.fi { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.4,0,.2,1); }
+.fi.flipped { transform:rotateY(180deg); }
+.ff,.fb { position:absolute; width:100%; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 36px; text-align:center; box-sizing:border-box; }
+.ff { background:#1E3A5F; }
+.fb { background:#EAF4FC; border:1px solid #A8D0ED; transform:rotateY(180deg); align-items:flex-start; justify-content:center; padding:24px 32px; }
+.ff .stag { font-size:10px; font-weight:700; color:#6BA3C8; letter-spacing:.12em; text-transform:uppercase; margin-bottom:14px; }
+.ff .stext { font-size:19px; font-weight:700; color:#fff; line-height:1.4; }
+.ff .hint { font-size:11px; color:#3E6A8A; margin-top:16px; }
+.fb .rtag { font-size:10px; font-weight:700; color:#1a6ea8; letter-spacing:.1em; text-transform:uppercase; margin-bottom:10px; }
+.fb .rtext { font-size:14px; color:#1E3A5F; line-height:1.65; text-align:left; }
+.mn { display:flex; gap:10px; justify-content:center; align-items:center; }
+.mn button { border:1px solid #A8D0ED; background:#EAF4FC; color:#1E3A5F; font-family:inherit; font-size:13px; font-weight:700; padding:8px 18px; border-radius:7px; cursor:pointer; }
+.mn button.pr { background:#1E3A5F; color:#fff; border-color:#1E3A5F; }
+.mn button:disabled { opacity:.35; cursor:default; }
+.mdots { display:flex; gap:5px; }
+.mdot { width:7px; height:7px; border-radius:50%; background:#A8D0ED; transition:background .2s; }
+.mdot.on { background:#1E3A5F; }
+
+/* How AI works */
+.hw { width:100%; max-width:720px; }
+.flow { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:24px; }
+.hbox { width:186px; border-radius:10px; overflow:hidden; border:1px solid #A8D0ED; }
+.hbox-h { background:#1E3A5F; color:#fff; font-size:13px; font-weight:700; padding:13px; text-align:center; }
+.hbox-b { background:#EAF4FC; padding:16px 12px; text-align:center; font-size:12px; color:#1E3A5F; line-height:1.7; min-height:80px; display:flex; align-items:center; justify-content:center; }
+.harr { width:44px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.hdiv { height:1px; background:#A8D0ED; margin-bottom:20px; }
+.anl { text-align:center; margin-bottom:20px; }
+.anl p { font-size:12px; color:#666; margin-bottom:4px; }
+.anl strong { font-size:14px; font-weight:700; color:#1E3A5F; }
+.phdemo { border:1px solid #A8D0ED; border-radius:10px; padding:11px 16px; display:flex; align-items:center; gap:12px; width:290px; margin:0 auto; background:#fff; }
+.phtxt { font-size:13px; color:#333; display:flex; align-items:center; white-space:nowrap; }
+.cur { display:inline-block; width:2px; height:14px; background:#1E3A5F; animation:blink 1s step-end infinite; margin-left:1px; vertical-align:middle; }
+.sug { background:#EAF4FC; border:1px solid #A8D0ED; border-radius:5px; padding:5px 12px; font-size:12px; font-weight:700; color:#1E3A5F; white-space:nowrap; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* Responsible use */
+.ru-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; width:100%; max-width:800px; }
+.ru-card { background:#fff; border:1px solid #A8D0ED; border-radius:10px; overflow:hidden; text-align:center; }
+.ru-top { padding:16px 10px 12px; }
+.ru-icon { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:20px; }
+.ru-name { font-size:12px; font-weight:700; color:#1E3A5F; margin-bottom:4px; line-height:1.3; }
+.ru-desc { font-size:10px; color:#666; line-height:1.5; }
+.ru-foot { padding:8px; font-size:10px; font-weight:700; color:#fff; text-align:center; }
+.ru-bot { background:#1E3A5F; border-radius:8px; padding:12px 16px; text-align:center; width:100%; max-width:800px; }
+.ru-bot-text { font-size:13px; color:#B5D4F4; }
+.ru-bot-text strong { color:#fff; }
+
+/* Closing */
+.cl-wrap { width:100%; max-width:680px; }
+.cl-q { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:10px; padding:16px 24px; font-size:16px; color:#fff; margin-bottom:22px; text-align:center; }
+.cl-steps { display:flex; flex-direction:column; gap:8px; margin-bottom:22px; }
+.cl-step { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:11px 16px; }
+.cl-ck { color:#6BA3C8; font-size:15px; font-weight:700; }
+.cl-stxt { font-size:13px; color:#fff; text-align:left; }
+.cl-final { font-size:14px; font-weight:700; color:#6BA3C8; line-height:1.6; text-align:center; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- S1: Welcome -->
+<div class="slide dark active" id="slide-1">
+  <div style="font-size:11px;font-weight:700;letter-spacing:.14em;color:#6BA3C8;text-align:center;margin-bottom:20px;">CHARLESTON LEARNING CENTER &nbsp;·&nbsp; AI ACADEMY</div>
+  <div style="font-size:40px;font-weight:700;color:#fff;text-align:center;line-height:1.15;margin-bottom:8px;">Introduction to AI:</div>
+  <div style="font-size:28px;font-weight:400;color:#6BA3C8;text-align:center;margin-bottom:28px;">From Anxiety to Curiosity</div>
+  <div style="height:1px;background:#2E5075;width:280px;margin:0 auto 32px;"></div>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:20px 18px;width:168px;text-align:center;">
+      <div style="width:36px;height:36px;border-radius:50%;background:#4A90C4;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">1</div>
+      <div style="font-size:20px;margin-bottom:8px;">📋</div>
+      <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">Sign in</div>
+      <div style="font-size:11px;color:#6BA3C8;line-height:1.5;">Find your name and initial next to it</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:20px 18px;width:168px;text-align:center;">
+      <div style="width:36px;height:36px;border-radius:50%;background:#4A90C4;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">2</div>
+      <div style="font-size:20px;margin-bottom:8px;">🗒️</div>
+      <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">Write your question</div>
+      <div style="font-size:11px;color:#6BA3C8;line-height:1.5;">What is one question you have about AI? Write it on a sticky note</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:20px 18px;width:168px;text-align:center;">
+      <div style="width:36px;height:36px;border-radius:50%;background:#4A90C4;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">3</div>
+      <div style="font-size:20px;margin-bottom:8px;">💻</div>
+      <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">Open a device</div>
+      <div style="font-size:11px;color:#6BA3C8;line-height:1.5;">Laptop or phone — we'll use it during class</div>
+    </div>
+  </div>
+</div>
+
+<!-- S3: Opening question spectrum -->
+<div class="slide" id="slide-2">
+  <div style="width:100%;max-width:760px;">
+    <div style="font-size:22px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:20px;">What is a question you have about AI?</div>
+    <div style="display:flex;gap:8px;margin-bottom:28px;">
+      <input type="text" id="qi" placeholder="Type a question from the room..." maxlength="100" onkeydown="if(event.key==='Enter')addQ()" style="flex:1;border:0.5px solid #C8DFF0;border-radius:8px;padding:10px 14px;font-family:inherit;font-size:13px;color:#333;background:#F7FBFE;outline:none;"/>
+      <button onclick="addQ()" style="background:#1E3A5F;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;">Add →</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:13px;font-weight:400;color:#333;">🔍 Curious</span>
+      <span style="font-size:13px;font-weight:400;color:#333;">Anxious 💭</span>
+    </div>
+    <div style="height:10px;border-radius:5px;background:linear-gradient(to right,#B5D4F4 0%,#EAF4FC 50%,#B5D4F4 100%);margin-bottom:20px;"></div>
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;min-height:52px;" id="pills"></div>
+    <div style="font-size:10px;color:#AAAAAA;text-align:center;margin-top:12px;">Tap any question to move it one step toward curious</div>
+  </div>
+</div>
+
+<!-- S4: Myths -->
+<div class="slide" id="slide-3">
+  <div class="mw">
+    <div class="mh"><div class="mt">5 things that aren't true about AI</div><div class="mpg" id="mprog">1 / 5</div></div>
+    <div class="fw" onclick="toggleFlip()">
+      <div class="fi" id="flipper">
+        <div class="ff"><div class="stag">True or false?</div><div class="stext" id="mstext"></div><div class="hint">tap to flip</div></div>
+        <div class="fb"><div class="rtag">Reality</div><div class="rtext" id="mrtext"></div></div>
+      </div>
+    </div>
+    <div class="mn">
+      <button id="mprev" onclick="mythGo(event,-1)" disabled>← Back</button>
+      <div class="mdots" id="mdots"></div>
+      <button class="pr" onclick="toggleFlip()">Flip card</button>
+      <button id="mnext" onclick="mythGo(event,1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- S5: How AI works -->
+<div class="slide" id="slide-4">
+  <div class="hw">
+    <div style="font-size:26px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:26px;">How AI works</div>
+    <div class="flow">
+      <div class="hbox"><div class="hbox-h">1. Input</div><div class="hbox-b">You type a prompt or question in plain language</div></div>
+      <div class="harr"><svg width="36" height="20" viewBox="0 0 36 20" fill="none"><line x1="2" y1="10" x2="28" y2="10" stroke="#1E3A5F" stroke-width="1.5" stroke-linecap="round"/><path d="M24 5L34 10L24 15" stroke="#1E3A5F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+      <div class="hbox"><div class="hbox-h">2. Processing</div><div class="hbox-b">AI matches patterns from billions of words it learned</div></div>
+      <div class="harr"><svg width="36" height="20" viewBox="0 0 36 20" fill="none"><line x1="2" y1="10" x2="28" y2="10" stroke="#1E3A5F" stroke-width="1.5" stroke-linecap="round"/><path d="M24 5L34 10L24 15" stroke="#1E3A5F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+      <div class="hbox"><div class="hbox-h">3. Output</div><div class="hbox-b">A response is built one word at a time, predicting each next</div></div>
+    </div>
+    <div class="hdiv"></div>
+    <div class="anl"><p>Think of it like autocomplete on your phone —</p><strong>but trained on more text than any human could read in a lifetime</strong></div>
+    <div class="phdemo">
+      <div class="phtxt"><span id="typed"></span><span class="cur"></span></div>
+      <div class="sug" id="bday-sug" style="opacity:0;transition:opacity .4s;">Birthday 🎂</div>
+    </div>
+  </div>
+</div>
+
+<!-- S6: AI vs Gen AI -->
+<div class="slide" id="slide-5">
+  <div style="width:100%;max-width:680px;">
+    <div style="font-size:24px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:4px;">AI vs. generative AI</div>
+    <div style="font-size:12px;color:#888;text-align:center;margin-bottom:18px;">You have been living with AI for years. Today we focus on the new kind.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px;">
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #A8D0ED;">
+        <div style="background:#EAF4FC;color:#1E3A5F;font-size:13px;font-weight:700;padding:12px 16px;">AI you already use every day</div>
+        <div style="background:#F7FBFE;padding:12px 14px;display:flex;flex-direction:column;gap:7px;">
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Netflix recommendations</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Spotify Discover Weekly</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Credit card fraud alerts</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Face ID on your phone</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Google Maps routing</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Email spam filters</div>
+        </div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #A8D0ED;">
+        <div style="background:#1E3A5F;color:#fff;font-size:13px;font-weight:700;padding:12px 16px;">Generative AI — the new kind</div>
+        <div style="background:#F7FBFE;padding:12px 14px;display:flex;flex-direction:column;gap:7px;">
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>ChatGPT</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Claude</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Gemini</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Creates new content from a prompt</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Text, images, audio, video, code</div>
+          <div style="background:#fff;border:1px solid #A8D0ED;border-radius:6px;padding:7px 12px;font-size:12px;color:#1E3A5F;display:flex;align-items:center;gap:7px;"><span style="width:5px;height:5px;border-radius:50%;background:#1E3A5F;flex-shrink:0;"></span>Produces something entirely new</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:11px;color:#888;text-align:center;">Today's class is focused entirely on generative AI</div>
+  </div>
+</div>
+
+<!-- S7: Tools -->
+<div class="slide" id="slide-6">
+  <div style="font-size:24px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:4px;">Gen AI systems and tools</div>
+  <div style="font-size:12px;color:#888;text-align:center;margin-bottom:20px;">Pick one. Get comfortable. Everything else follows.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:12px;width:100%;max-width:740px;">
+    <div style="background:#fff;border:1px solid #A8D0ED;border-radius:10px;overflow:hidden;">
+      <div style="background:#4A90C4;padding:16px 16px 14px;"><div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:2px;">ChatGPT</div><div style="font-size:11px;color:rgba(255,255,255,0.65);margin-bottom:6px;">by OpenAI</div><div style="font-size:12px;color:rgba(255,255,255,0.9);">Like texting a knowledgeable friend</div></div>
+      <div style="padding:14px 16px;border-top:1px solid #A8D0ED;"><div style="font-size:12px;color:#555;line-height:1.6;margin-bottom:10px;">The versatile generalist. Most widely used. Great starting point for almost any task.</div><div style="display:inline-block;background:#EAF4FC;border:1px solid #A8D0ED;border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;color:#1E3A5F;">Best for: getting started</div></div>
+    </div>
+    <div style="background:#fff;border:1px solid #A8D0ED;border-radius:10px;overflow:hidden;">
+      <div style="background:#2A6BA8;padding:16px 16px 14px;"><div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:2px;">Gemini</div><div style="font-size:11px;color:rgba(255,255,255,0.65);margin-bottom:6px;">by Google</div><div style="font-size:12px;color:rgba(255,255,255,0.9);">Like having Google built into your work</div></div>
+      <div style="padding:14px 16px;border-top:1px solid #A8D0ED;"><div style="font-size:12px;color:#555;line-height:1.6;margin-bottom:10px;">Deeply integrated with Google Workspace. Great if your work lives in Docs, Gmail, or Sheets.</div><div style="display:inline-block;background:#EAF4FC;border:1px solid #A8D0ED;border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;color:#1E3A5F;">Best for: Google users</div></div>
+    </div>
+    <div style="background:#fff;border:1px solid #A8D0ED;border-radius:10px;overflow:hidden;">
+      <div style="background:#1E3A5F;padding:16px 16px 14px;"><div style="font-size:18px;font-weight:700;color:#fff;margin-bottom:2px;">Claude</div><div style="font-size:11px;color:rgba(255,255,255,0.65);margin-bottom:6px;">by Anthropic</div><div style="font-size:12px;color:rgba(255,255,255,0.9);">Like talking to a thoughtful editor</div></div>
+      <div style="padding:14px 16px;border-top:1px solid #A8D0ED;"><div style="font-size:12px;color:#555;line-height:1.6;margin-bottom:10px;">Strong at writing, reasoning, and longer documents. Known for being thoughtful and nuanced.</div><div style="display:inline-block;background:#EAF4FC;border:1px solid #A8D0ED;border-radius:99px;padding:4px 12px;font-size:11px;font-weight:700;color:#1E3A5F;">Best for: writing &amp; analysis</div></div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:#888;text-align:center;">Also worth knowing: Perplexity (research) · Canva AI (design) · Gamma (presentations)</div>
+</div>
+
+<!-- S8: Hands-on practice -->
+<div class="slide" id="slide-7">
+  <div style="width:100%;max-width:600px;">
+    <div style="font-size:26px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:20px;">Hands-on practice</div>
+    <div style="background:#1E3A5F;border-radius:12px;padding:18px 24px;text-align:center;margin-bottom:18px;">
+      <div style="font-size:10px;font-weight:700;color:#6BA3C8;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;">Your prompt</div>
+      <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.4;">What are three things I should know about ______?</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;align-items:center;gap:14px;background:#F7FBFE;border:1px solid #A8D0ED;border-radius:8px;padding:10px 14px;"><div style="width:28px;height:28px;border-radius:50%;background:#1E3A5F;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div><div style="font-size:13px;color:#1E3A5F;">Open any gen AI tool — ChatGPT, Claude, or Gemini</div></div>
+      <div style="display:flex;align-items:center;gap:14px;background:#F7FBFE;border:1px solid #A8D0ED;border-radius:8px;padding:10px 14px;"><div style="width:28px;height:28px;border-radius:50%;background:#1E3A5F;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div><div style="font-size:13px;color:#1E3A5F;">Type the prompt with your own topic — something from your work or life</div></div>
+      <div style="display:flex;align-items:center;gap:14px;background:#F7FBFE;border:1px solid #A8D0ED;border-radius:8px;padding:10px 14px;"><div style="width:28px;height:28px;border-radius:50%;background:#1E3A5F;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div><div style="font-size:13px;color:#1E3A5F;">Read the response — does anything surprise you? Is anything wrong?</div></div>
+      <div style="display:flex;align-items:center;gap:14px;background:#F7FBFE;border:1px solid #A8D0ED;border-radius:8px;padding:10px 14px;"><div style="width:28px;height:28px;border-radius:50%;background:#1E3A5F;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div><div style="font-size:13px;color:#1E3A5F;">Try a follow-up: Tell me more about the second one</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- S9: Making AI work for you -->
+<div class="slide" id="slide-8">
+  <div style="width:100%;max-width:800px;">
+    <div style="font-size:22px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:4px;">Making AI work for you</div>
+    <div style="font-size:12px;color:#888;text-align:center;margin-bottom:20px;">Pick the one closest to your life right now and try it</div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px;">
+      <div style="display:grid;grid-template-columns:190px 1fr 190px;border-radius:8px;overflow:hidden;border:0.5px solid #A8D0ED;">
+        <div style="background:#1E3A5F;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 14px;font-size:12px;font-weight:700;line-height:1.3;"><span style="font-size:18px;flex-shrink:0;">🌀</span>Get unstuck</div>
+        <div style="background:#EAF4FC;display:flex;align-items:center;padding:13px 18px;font-size:12px;font-weight:600;color:#1E3A5F;line-height:1.5;border-left:0.5px solid #A8D0ED;border-right:0.5px solid #A8D0ED;">I keep putting off ______ because ______. Help me just start.</div>
+        <div style="background:#F7FBFE;display:flex;flex-direction:column;justify-content:center;padding:13px 14px;"><div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#BBBBBB;text-transform:uppercase;margin-bottom:3px;">You bring</div><div style="font-size:11px;color:#888;line-height:1.4;">the courage to actually do it</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:190px 1fr 190px;border-radius:8px;overflow:hidden;border:0.5px solid #A8D0ED;">
+        <div style="background:#1E3A5F;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 14px;font-size:12px;font-weight:700;line-height:1.3;"><span style="font-size:18px;flex-shrink:0;">✏️</span>Write something</div>
+        <div style="background:#EAF4FC;display:flex;align-items:center;padding:13px 18px;font-size:12px;font-weight:600;color:#1E3A5F;line-height:1.5;border-left:0.5px solid #A8D0ED;border-right:0.5px solid #A8D0ED;">Help me write a ______ to ______ about ______.</div>
+        <div style="background:#F7FBFE;display:flex;flex-direction:column;justify-content:center;padding:13px 14px;"><div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#BBBBBB;text-transform:uppercase;margin-bottom:3px;">You bring</div><div style="font-size:11px;color:#888;line-height:1.4;">the relationship and the right tone</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:190px 1fr 190px;border-radius:8px;overflow:hidden;border:0.5px solid #A8D0ED;">
+        <div style="background:#1E3A5F;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 14px;font-size:12px;font-weight:700;line-height:1.3;"><span style="font-size:18px;flex-shrink:0;">💡</span>Understand something</div>
+        <div style="background:#EAF4FC;display:flex;align-items:center;padding:13px 18px;font-size:12px;font-weight:600;color:#1E3A5F;line-height:1.5;border-left:0.5px solid #A8D0ED;border-right:0.5px solid #A8D0ED;">Explain ______ to me like I'm hearing it for the first time.</div>
+        <div style="background:#F7FBFE;display:flex;flex-direction:column;justify-content:center;padding:13px 14px;"><div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#BBBBBB;text-transform:uppercase;margin-bottom:3px;">You bring</div><div style="font-size:11px;color:#888;line-height:1.4;">the questions only you know to ask</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:190px 1fr 190px;border-radius:8px;overflow:hidden;border:0.5px solid #A8D0ED;">
+        <div style="background:#1E3A5F;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 14px;font-size:12px;font-weight:700;line-height:1.3;"><span style="font-size:18px;flex-shrink:0;">📄</span>Summarize something</div>
+        <div style="background:#EAF4FC;display:flex;align-items:center;padding:13px 18px;font-size:12px;font-weight:600;color:#1E3A5F;line-height:1.5;border-left:0.5px solid #A8D0ED;border-right:0.5px solid #A8D0ED;">Here is ______. Give me the three most important points.</div>
+        <div style="background:#F7FBFE;display:flex;flex-direction:column;justify-content:center;padding:13px 14px;"><div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#BBBBBB;text-transform:uppercase;margin-bottom:3px;">You bring</div><div style="font-size:11px;color:#888;line-height:1.4;">the judgment to know which points matter</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:190px 1fr 190px;border-radius:8px;overflow:hidden;border:0.5px solid #A8D0ED;">
+        <div style="background:#1E3A5F;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 14px;font-size:12px;font-weight:700;line-height:1.3;"><span style="font-size:18px;flex-shrink:0;">⚖️</span>Make a decision</div>
+        <div style="background:#EAF4FC;display:flex;align-items:center;padding:13px 18px;font-size:12px;font-weight:600;color:#1E3A5F;line-height:1.5;border-left:0.5px solid #A8D0ED;border-right:0.5px solid #A8D0ED;">I'm trying to decide between ______ and ______. What questions should I be asking?</div>
+        <div style="background:#F7FBFE;display:flex;flex-direction:column;justify-content:center;padding:13px 14px;"><div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#BBBBBB;text-transform:uppercase;margin-bottom:3px;">You bring</div><div style="font-size:11px;color:#888;line-height:1.4;">the values that determine the right answer</div></div>
+      </div>
+    </div>
+    <div style="height:1px;background:#A8D0ED;margin-bottom:12px;"></div>
+    <div style="text-align:center;font-size:12px;color:#888;"><strong style="color:#1E3A5F;">5 minutes of open practice</strong> — pick one, try it, and notice what AI does well and what only you can do</div>
+  </div>
+</div>
+
+<!-- S10: Using AI responsibly -->
+<div class="slide" id="slide-9">
+  <div style="font-size:24px;font-weight:700;color:#1E3A5F;text-align:center;margin-bottom:4px;">Using AI responsibly</div>
+  <div style="font-size:12px;color:#888;text-align:center;margin-bottom:18px;">AI is a powerful tool — these five principles will help you use it well</div>
+  <div class="ru-grid">
+    <div class="ru-card"><div class="ru-top"><div class="ru-icon" style="background:rgba(74,144,196,0.12);">✓</div><div class="ru-name">Always verify</div><div class="ru-desc">AI can be confidently wrong. Check anything important before using it.</div></div><div class="ru-foot" style="background:#4A90C4;">Don't just trust it</div></div>
+    <div class="ru-card"><div class="ru-top"><div class="ru-icon" style="background:rgba(42,107,168,0.12);">🔒</div><div class="ru-name">Protect your privacy</div><div class="ru-desc">Be thoughtful about what personal or sensitive information you share.</div></div><div class="ru-foot" style="background:#2A6BA8;">Think before you type</div></div>
+    <div class="ru-card"><div class="ru-top"><div class="ru-icon" style="background:rgba(30,58,95,0.12);">👤</div><div class="ru-name">You're still responsible</div><div class="ru-desc">AI assists — you decide. The final call is always yours.</div></div><div class="ru-foot" style="background:#1E3A5F;">Own your outputs</div></div>
+    <div class="ru-card"><div class="ru-top"><div class="ru-icon" style="background:rgba(74,144,196,0.12);">🧠</div><div class="ru-name">Stay critical</div><div class="ru-desc">Fluent writing doesn't mean accurate thinking. Read responses thoughtfully.</div></div><div class="ru-foot" style="background:#4A90C4;">Question everything</div></div>
+    <div class="ru-card"><div class="ru-top"><div class="ru-icon" style="background:rgba(42,107,168,0.12);">❤️</div><div class="ru-name">It's a tool, not a replacement</div><div class="ru-desc">For your judgment, relationships, and values — those are yours.</div></div><div class="ru-foot" style="background:#2A6BA8;">You bring what matters</div></div>
+  </div>
+  <div class="ru-bot"><div class="ru-bot-text">AI is most powerful when <strong>you stay in the loop</strong> — curious, critical, and in charge</div></div>
+</div>
+
+<!-- S10: Reflection -->
+<div class="slide dark" id="slide-10">
+  <div style="width:100%;max-width:720px;">
+    <div style="font-size:24px;font-weight:700;color:#fff;text-align:center;margin-bottom:28px;line-height:1.45;">What is a question you have now<br>that you did not have before?</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+      <span style="font-size:13px;color:rgba(255,255,255,0.6);">&#128269; Curious</span>
+      <span style="font-size:13px;color:rgba(255,255,255,0.6);">Anxious &#128173;</span>
+    </div>
+    <div style="height:8px;border-radius:4px;background:linear-gradient(to right,#B5D4F4 0%,rgba(255,255,255,0.2) 50%,#B5D4F4 100%);margin-bottom:16px;"></div>
+    <div style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;margin-bottom:22px;" id="pills-closing"></div>
+    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:16px 20px;">
+      
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="q2-input" placeholder="What is a question you have now that you did not have before?" maxlength="120" onkeydown="if(event.key==='Enter')addQ2()" style="flex:1;border:0.5px solid rgba(255,255,255,0.2);border-radius:8px;padding:9px 14px;font-family:inherit;font-size:13px;color:#fff;background:rgba(255,255,255,0.08);outline:none;"/>
+        <button onclick="addQ2()" style="background:rgba(255,255,255,0.15);color:#fff;border:0.5px solid rgba(255,255,255,0.25);border-radius:8px;padding:9px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;">Add</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;min-height:28px;" id="q2-board"></div>
+    </div>
+  </div>
+</div>
+
+<!-- S11: Next steps -->
+<div class="slide dark" id="slide-11">
+  <div style="width:100%;max-width:740px;">
+    <div style="font-size:26px;font-weight:700;color:#fff;text-align:center;margin-bottom:22px;">What is next</div>
+    <div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:16px 22px;margin-bottom:16px;">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:#6BA3C8;text-transform:uppercase;margin-bottom:12px;">Try it this week</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;align-items:flex-start;gap:10px;"><span style="color:#6BA3C8;font-size:14px;flex-shrink:0;">&#8594;</span><span style="font-size:13px;color:#fff;line-height:1.5;">Ask it to explain something you have always been a little fuzzy on</span></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;"><span style="color:#6BA3C8;font-size:14px;flex-shrink:0;">&#8594;</span><span style="font-size:13px;color:#fff;line-height:1.5;">Next time you are staring at a blank email, ask AI for a first draft and then make it yours</span></div>
+        <div style="display:flex;align-items:flex-start;gap:10px;"><span style="color:#6BA3C8;font-size:14px;flex-shrink:0;">&#8594;</span><span style="font-size:13px;color:#fff;line-height:1.5;">Pick a decision you keep going back and forth on and ask what questions you should be asking</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+      <div style="border-radius:10px;overflow:hidden;">
+        <div style="background:#2A6BA8;padding:16px;">
+          <div style="font-size:20px;margin-bottom:8px;">&#128295;</div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;line-height:1.3;">AI Tools for Everyday Work</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.65);line-height:1.4;">Go deeper on the tools and prompts that save you real time</div>
+        </div>
+        <div style="background:#1E4A7A;padding:9px;text-align:center;font-size:11px;font-weight:700;color:#B5D4F4;">Register now</div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-bottom:none;border-radius:10px 10px 0 0;padding:16px;flex:1;">
+          <div style="font-size:20px;margin-bottom:8px;">&#127744;</div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;line-height:1.3;">AI for Students</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.5);line-height:1.4;">For middle school, high school, and college students</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-top:none;border-radius:0 0 10px 10px;padding:9px;text-align:center;font-size:11px;color:rgba(255,255,255,0.35);">Coming soon</div>
+      </div>
+      <div style="border-radius:10px;overflow:hidden;display:flex;flex-direction:column;">
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-bottom:none;border-radius:10px 10px 0 0;padding:16px;flex:1;">
+          <div style="font-size:20px;margin-bottom:8px;">&#128106;</div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;line-height:1.3;">Parenting in the Age of AI</div>
+          <div style="font-size:11px;color:rgba(255,255,255,0.5);line-height:1.4;">Practical guidance for families navigating AI at home and school</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.08);border-top:none;border-radius:0 0 10px 10px;padding:9px;text-align:center;font-size:11px;color:rgba(255,255,255,0.35);">Coming soon</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="nav">
+  <button onclick="prevSlide()" id="btn-prev" disabled>←</button>
+  <span class="sc" id="sc">1 / 11</span>
+  <button onclick="nextSlide()" id="btn-next">→</button>
+</div>
+<div class="pb" id="pb"></div>
+
+<script>
+const total=11; let cur=1;
+function showSlide(n){
+  document.querySelector('.slide.active').classList.remove('active');
+  document.getElementById('slide-'+n).classList.add('active');
+  document.getElementById('sc').textContent=n+' / '+total;
+  document.getElementById('btn-prev').disabled=n===1;
+  document.getElementById('btn-next').disabled=n===total;
+  document.getElementById('pb').style.width=((n/total)*100)+'%';
+  if(n===4) startTyping();
+}
+function nextSlide(){if(cur<total){cur++;showSlide(cur);}}
+function prevSlide(){if(cur>1){cur--;showSlide(cur);}}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')nextSlide();if(e.key==='ArrowLeft'||e.key==='ArrowUp')prevSlide();});
+
+function addQ() {
+  const input = document.getElementById('qi');
+  const val = input.value.trim(); if (!val) return;
+  const pill = document.createElement('div');
+  pill.style.cssText='background:#fff;border:0.5px solid #CCCCCC;border-radius:99px;padding:8px 18px;font-size:12px;font-weight:400;color:#333;cursor:pointer;white-space:nowrap;transition:border-color .15s;';
+  pill.textContent = val;
+  pill.setAttribute('data-pos','4');
+  pill.onmouseenter=function(){this.style.borderColor='#4A90C4';}
+  pill.onmouseleave=function(){this.style.borderColor='#CCCCCC';}
+  pill.onclick = function() {
+    const pos = parseInt(this.getAttribute('data-pos'));
+    const next = Math.max(pos - 1, 0);
+    if (next === pos) return;
+    this.setAttribute('data-pos', next);
+    reflow();
+  };
+  document.getElementById('pills').appendChild(pill);
+  reflow();
+  input.value = ''; input.focus();
+}
+function reflow() {
+  const c = document.getElementById('pills');
+  const pills = Array.from(c.querySelectorAll('[data-pos]'));
+  pills.sort((a,b) => parseInt(a.getAttribute('data-pos')) - parseInt(b.getAttribute('data-pos')));
+  pills.forEach(p => c.appendChild(p));
+}
+
+const myths=[
+  {s:'AI is going to replace everyone\'s jobs immediately',r:'Layoffs related to AI are happening — that part is real. But the people best protected are those who learn to work alongside AI, stay adaptable, and keep growing their value. That\'s exactly why you\'re here today.'},
+  {s:'AI is always right',r:'AI hallucinates — it can produce confident, fluent, completely wrong answers. Always verify anything important, especially facts, dates, and statistics.'},
+  {s:'You have to be technical to use AI',r:'If you can type, you can use it. No code, no technical background required at all.'},
+  {s:'AI understands you like a human does',r:'It predicts the most likely next word based on patterns — it doesn\'t truly comprehend meaning. This is why clarity in your prompts matters.'},
+  {s:'AI has a personality and emotions',r:'It mimics the patterns of human language — including how we express emotion. It isn\'t conscious or capable of genuine feeling.'},
+];
+let mi=0,mF=false;
+function mythRender(){
+  document.getElementById('mstext').textContent=myths[mi].s;
+  document.getElementById('mrtext').textContent=myths[mi].r;
+  document.getElementById('mprog').textContent=(mi+1)+' / '+myths.length;
+  document.getElementById('flipper').classList.remove('flipped'); mF=false;
+  document.getElementById('mprev').disabled=mi===0;
+  document.getElementById('mnext').disabled=mi===myths.length-1;
+  document.getElementById('mdots').innerHTML=myths.map((_,j)=>'<div class="mdot '+(j===mi?'on':'')+'"></div>').join('');
+}
+function toggleFlip(){mF=!mF;document.getElementById('flipper').classList.toggle('flipped',mF);}
+function mythGo(e,dir){e.stopPropagation();mi=Math.max(0,Math.min(myths.length-1,mi+dir));mythRender();}
+mythRender();
+
+let typedDone=false;
+function startTyping(){
+  if(typedDone)return; typedDone=true;
+  const txt='Happy Bir'; const el=document.getElementById('typed'); const sug=document.getElementById('bday-sug');
+  let i=0; function type(){if(i<=txt.length){el.textContent=txt.slice(0,i++);if(i===txt.length+1)setTimeout(()=>sug.style.opacity='1',300);setTimeout(type,130);}} setTimeout(type,600);
+}
+document.getElementById('pb').style.width=((1/total)*100)+'%';
+
+function addQ2() {
+  const input = document.getElementById('q2-input');
+  const val = input.value.trim(); if (!val) return;
+  const pill = document.createElement('div');
+  pill.style.cssText='background:rgba(255,255,255,0.12);border:0.5px solid rgba(255,255,255,0.25);border-radius:99px;padding:6px 14px;font-size:11px;color:#fff;';
+  pill.textContent = val;
+  document.getElementById('q2-board').appendChild(pill);
+  input.value = ''; input.focus();
+}
+
+const _origShow = showSlide;
+showSlide = function(n) {
+  _origShow(n);
+  if (n === 10) {
+    const src = document.getElementById('pills');
+    const dest = document.getElementById('pills-closing');
+    if (src && dest) {
+      dest.innerHTML = '';
+      Array.from(src.querySelectorAll('[data-pos]')).forEach(function(p) {
+        const c = document.createElement('div');
+        c.style.cssText='background:rgba(255,255,255,0.1);border:0.5px solid rgba(255,255,255,0.2);border-radius:99px;padding:7px 16px;font-size:11px;color:#fff;';
+        c.textContent = p.textContent;
+        dest.appendChild(c);
+      });
+    }
+  }
+};
+</script>
+</body>
+</html>
